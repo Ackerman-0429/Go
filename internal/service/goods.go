@@ -24,8 +24,9 @@ type (
 		// AdminSetStatus 商品上下架
 		AdminSetStatus(ctx context.Context, id uint64, status uint) error
 		// AdminDelete 删除商品。
-		// 同时清理购物车里的引用，否则用户购物车联查会出现空商品；
-		// 历史订单明细存的是快照，不受影响，所以可以物理删除。
+		// 商品一旦被订单明细引用，数据库外键 fk_item_goods（ON DELETE RESTRICT）会拒绝删除，
+		// 此时提示改为下架：历史订单必须能追溯到当时买的商品。
+		// 未被引用的商品可以物理删除，其购物车项由 fk_cart_goods 级联清理。
 		AdminDelete(ctx context.Context, id uint64) error
 	}
 )

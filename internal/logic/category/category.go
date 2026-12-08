@@ -9,10 +9,12 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 
+	"goshop/internal/consts"
 	"goshop/internal/dao"
 	"goshop/internal/model"
 	"goshop/internal/model/entity"
 	"goshop/internal/service"
+	"goshop/utility/dberr"
 )
 
 // categoryStatusEnabled 启用状态
@@ -253,6 +255,12 @@ func (s *sCategory) AdminDelete(ctx context.Context, id uint64) error {
 		return gerror.NewCodef(gcode.CodeInvalidParameter, "该分类下还有 %d 件商品，请先把商品移到其他分类", goodsCount)
 	}
 
-	_, err = dao.Category.Ctx(ctx).WherePri(id).Delete()
-	return err
+	// 应用层已先行判断，这里再兜一层：并发场景下仍可能撞上 fk_goods_category
+	if _, err = dao.Category.Ctx(ctx).WherePri(id).Delete(); err != nil {
+		if dberr.IsForeignKey(err) {
+			return gerror.NewCode(consts.CodeCategoryInUse, "该分类仍被商品引用，不能删除")
+		}
+		return err
+	}
+	return nil
 }

@@ -144,7 +144,26 @@ mysql -h 127.0.0.1 -u root -p gfstudy < manifest/sql/upgrade/20261029_goods_revi
 
 手工指定管理员：`UPDATE user SET role = 1 WHERE username = 'xxx';`
 
-**分类管理的约束**（都在 logic 层校验，不靠前端拦）：
+**数据库外键**（2026-12 补充）：业务关联由数据库兜底。应用层校验是第一道，外键是第二道——
+绕过代码直接改库时也能拦住孤儿数据。
+
+| 外键 | 删除策略 | 含义 |
+|---|---|---|
+| `goods.category_id → category.id` | RESTRICT | 分类下有商品，不能删 |
+| `cart.user_id → user.id` | CASCADE | 删用户时清空购物车 |
+| `cart.goods_id → goods.id` | CASCADE | 删商品时清空对应购物车项 |
+| `orders.user_id → user.id` | RESTRICT | 有订单的用户不能删，历史必须留 |
+| `order_item.order_id → orders.id` | CASCADE | 删订单连带明细 |
+| `order_item.goods_id → goods.id` | RESTRICT | 有订单的商品不能物理删除，只能下架 |
+| `goods_review.order_item_id → order_item.id` | CASCADE | 删明细连带评价 |
+| `goods_review.user_id → user.id` | RESTRICT | 有评价的用户不能删 |
+
+**不加外键的三类**：`category.parent_id`（顶级分类用 `0` 作哨兵值，与自引用外键冲突）、
+`goods_review.goods_id` 和 `goods_review.order_id`（可由 `order_item_id` 推导的冗余字段）。
+
+一致性巡检脚本：`tools/dbq/orphan_check.sql`（9 项孤儿检查，全部返回 0 行即为健康）。
+
+**分类管理的约束**（logic 层先校验，不靠前端拦；数据库外键兜底）：
 
 - 只支持两级。父分类必须存在且自身是顶级分类；已经有子分类的分类不能被挂到别的分类下。
 - 同一父级下不允许重名（避免前台出现两个一样的筛选项）。
@@ -193,7 +212,7 @@ mysql -h 127.0.0.1 -u root -p gfstudy < manifest/sql/upgrade/20261029_goods_revi
 写入在订单侧（`POST /order/review`），读取在商品侧（`GET /goods/reviews`），逻辑都收在
 `internal/logic/review`，goods / order 两个控制器都调 `service.Review()`。
 
-**约束**（都在 logic 层校验）：
+**约束**（logic 层校验，唯一键与外键兜底）：
 
 - **一条订单明细只能评一次**。`goods_review.order_item_id` 上有唯一键，先 `Count()` 给人话提示，
   并发撞车时靠唯一键兜底，把 `Duplicate entry` 转成同一句「该商品已经评价过了」。
