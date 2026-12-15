@@ -26,6 +26,7 @@ CREATE TABLE `user` (
   `password`   varchar(255)    NOT NULL                COMMENT '密码哈希(bcrypt)，禁止存明文',
   `nickname`   varchar(50)     NOT NULL DEFAULT ''     COMMENT '昵称',
   `email`      varchar(100)             DEFAULT NULL   COMMENT '邮箱，可为空但不可重复',
+  verified_email varchar(100) DEFAULT NULL,
   `phone`      varchar(20)              DEFAULT NULL   COMMENT '手机号，可为空但不可重复',
   `status`     tinyint unsigned NOT NULL DEFAULT 1     COMMENT '状态：1正常 0禁用',
   `role`       tinyint unsigned NOT NULL DEFAULT 0     COMMENT '角色：0普通用户 1管理员',
@@ -33,6 +34,7 @@ CREATE TABLE `user` (
   `updated_at` datetime        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_username` (`username`),
+  UNIQUE KEY `uk_verified_email` (`verified_email`),
   UNIQUE KEY `uk_email` (`email`),
   UNIQUE KEY `uk_phone` (`phone`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='用户';
@@ -153,3 +155,13 @@ CREATE TABLE `goods_review` (
   KEY `idx_goods` (`goods_id`, `status`),
   KEY `idx_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='商品评价';
+
+DROP TABLE IF EXISTS email_verification;
+CREATE TABLE email_verification (
+  email VARCHAR(100) NOT NULL,
+  purpose VARCHAR(10) NOT NULL,
+  digest CHAR(97) NOT NULL,
+  sent_at BIGINT NOT NULL,
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (email, purpose)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

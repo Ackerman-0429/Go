@@ -599,19 +599,24 @@ let goodsCache = [];
 // ---------------------------------------------------------------------------
 async function api(path, opts = {}) {
   const res = await fetch(path, { credentials: 'same-origin', ...opts });
+  if (res.status === 204) return;
   let json;
   try {
     json = await res.json();
   } catch (e) {
     throw new Error('服务响应异常');
   }
-  if (json.code === 61) {
+  if (res.status === 401 || json.code === 61) {
     gate('请先登录', '后台管理需要登录态，请先到商城用管理员账号登录。');
     throw new Error('未登录');
   }
-  if (json.code === 40301) {
+  if (res.status === 403 || json.code === 40301) {
     gate('需要管理员权限', '当前账号不是管理员，无法进入后台。如需使用，请让管理员把该账号设为管理员角色。');
     throw new Error('无权限');
+  }
+  if (path.startsWith('/api/goods')) {
+    if (!res.ok) throw new Error(json.message || '请求失败');
+    return json;
   }
   if (json.code !== 0) {
     throw new Error(json.message || '请求失败');
@@ -929,7 +934,7 @@ async function deleteGoods(id) {
   const name = g ? g.name : '#' + id;
   if (!confirm(`确认删除「${name}」？该商品会从购物车中移除，历史订单不受影响。`)) return;
   try {
-    await post('/admin/goods/delete', { id });
+    await api('/api/goods/' + id, { method: 'DELETE' });
     toast('已删除');
     loadGoods();
     loadStats();
@@ -947,7 +952,11 @@ async function submitGoods(e) {
   const btn = document.getElementById('goodsSubmit');
   btn.disabled = true;
   try {
-    const d = await post('/admin/goods/save', payload);
+    const d = await api(payload.id == 0 ? '/api/goods' : '/api/goods/' + payload.id, {
+      method: payload.id == 0 ? 'POST' : 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
     toast(payload.id == 0 ? '已创建，ID ' + d.id : '已保存');
     document.getElementById('goodsModal').classList.remove('show');
     loadGoods();

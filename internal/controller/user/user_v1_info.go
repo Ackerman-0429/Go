@@ -3,18 +3,14 @@ package user
 import (
 	"context"
 
+	"github.com/gogf/gf/v2/frame/g"
 	v1 "goshop/api/user/v1"
-	"goshop/internal/service"
+	"goshop/internal/middleware"
 )
 
-// Info 处理 GET /user/info，从 Session 中识别当前用户
+// Info 处理 GET /user/info，返回 JWT 对应的当前用户
 func (c *ControllerV1) Info(ctx context.Context, req *v1.InfoReq) (res *v1.InfoRes, err error) {
-	userId, err := currentUserID(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	user, err := service.User().GetById(ctx, userId)
+	user, err := middleware.CurrentUser(g.RequestFromCtx(ctx))
 	if err != nil {
 		return nil, err
 	}

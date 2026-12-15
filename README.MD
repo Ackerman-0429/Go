@@ -31,7 +31,14 @@ cp manifest/config/config.example.yaml manifest/config/config.yaml
 # 修改数据库账号密码
 ```
 
-3. 启动：
+3. 配置实验三的邮件功能
+
+   - 已有数据库执行一次 `manifest/sql/upgrade/20261215_email_auth.sql`。新建数据库导入 `schema.sql` 即可。
+   - 在本地 `config.yaml` 填写 `mail.address`（隐式 TLS SMTP 地址，通常为 `主机名:465`）、`mail.username`、`mail.password`（SMTP 授权码）和 `mail.from`（发件地址）。
+   - `auth.jwtSecret` 填至少 32 字节的随机密钥。留空时每次启动生成进程内密钥，服务重启后需要重新登录。
+   - 已有演示账号继续用用户名登录。通过邮件验证注册的账号可用邮箱登录和重置密码。
+
+4. 启动
 
 ```bash
 go run .                 # 或双击 scripts/start-dev.bat
@@ -42,7 +49,11 @@ go run .                 # 或双击 scripts/start-dev.bat
 - 接口文档：http://127.0.0.1:8000/swagger/
 - OpenAPI：http://127.0.0.1:8000/api.json
 
-演示账号：`admin`（管理员）/ `alice`、`bob`（普通用户），密码 `123456`。
+新库的 `seed.sql` 提供演示商品和分类。首次进入管理后台时，先通过商城注册自己的账号，再由数据库管理员给该账号授予角色（将 `YOUR_USERNAME` 替换为实际用户名）。
+
+```sql
+UPDATE `user` SET role = 1 WHERE username = 'YOUR_USERNAME';
+```
 
 ## 目录结构（GoFrame 官方分层）
 
@@ -74,7 +85,7 @@ utility/                通用工具（金额分换算等）
 
 | 模块 | 接口 | 说明 |
 | --- | --- | --- |
-| 用户 | `POST /user/register`、`POST /user/login`、`POST /user/logout`、`GET /user/info`、`POST /user/profile`、`POST /user/password` | 注册/登录写入 Session；`profile` 改昵称/邮箱/手机号，`password` 凭原密码改密 |
+| 用户 | `POST /user/register`、`POST /user/login`、`POST /user/logout`、`GET /user/info`、`POST /user/profile`、`POST /user/password` | 邮箱验证码注册、用户名或邮箱登录并签发 JWT；支持修改资料及密码 |
 | 分类 | `GET /category/list` | 二级分类，深度优先排序 |
 | 商品 | `GET /goods/list`、`GET /goods/detail`、`GET /goods/reviews` | 仅返回上架商品；详情带评分汇总 |
 | 购物车 | `POST /cart/add|update|delete|clear`、`GET /cart/list` | 需登录 |
@@ -83,11 +94,24 @@ utility/                通用工具（金额分换算等）
 
 统一响应体：`{"code":0,"message":"OK","data":{...}}`，由 `ghttp.MiddlewareHandlerResponse` 输出。
 
+## 实验三商品 REST API
+
+| 方法与路径 | 权限 | 成功响应 |
+| --- | --- | --- |
+| `GET /api/goods` | 公开 | `200 OK`，分页 JSON |
+| `GET /api/goods/{id}` | 公开 | `200 OK`，商品 JSON |
+| `POST /api/goods` | 管理员 | `201 Created`，商品 ID 和 `Location` 响应头 |
+| `PUT /api/goods/{id}` | 管理员 | `200 OK`，商品 ID |
+| `DELETE /api/goods/{id}` | 管理员 | `204 No Content` |
+
+参数无效、未登录、权限不足和商品不存在分别返回 `400`、`401`、`403`、`404`。错误 JSON 包含 `status` 和 `message`。登录响应中的 `data.token` 可用作 `Authorization: Bearer <token>`，网页通过 HttpOnly Cookie 携带 JWT。
+
+邮箱验证码由 `POST /user/email-code` 发起，`purpose` 取 `register` 或 `reset`。验证码有效期 5 分钟，同一邮箱和用途最多每 60 秒发送一次，允许 5 次验证尝试。注册提交 `email`、`code`、`username`、`password`，可选 `nickname`。重置提交 `email`、`code`、`password` 到 `POST /user/password/reset`。
 ## 后台管理
 
 入口 `http://127.0.0.1:8000/admin.html`，商城页右上角也会给管理员显示「管理后台」入口。
 
-**权限模型**：`user.role` 字段（0 普通用户 / 1 管理员）。角色存在数据库里，不写 Session，
+**权限模型**：`user.role` 字段（0 普通用户 / 1 管理员）。鉴权时从数据库读取角色，
 所以管理员被降权后立即生效，不用等会话过期。三道关口：
 
 | 情形 | 返回 |
@@ -98,10 +122,7 @@ utility/                通用工具（金额分换算等）
 
 中间件挂载顺序在 `internal/cmd/cmd.go`：`MiddlewareHandlerResponse` → `Auth` → `Admin`。
 
-`Auth` 不只看 Session 里有没有用户 ID，还会回查一次 `user` 表：账号被删除就清掉脏 Session，
-被禁用就返回「账号已被禁用」，并把角色写进上下文供 `Admin` 复用。
-代价是每个需要登录的请求多一次主键查询，换来的是**禁用/降权立即生效**——
-否则管理员封了某个账号，对方拿着旧 Session 还能继续下单。
+`Auth` 验证 JWT 的签名和有效期，并从数据库读取账号状态、密码版本和角色。禁用、降权或重置密码会影响后续请求。
 
 **接口**（统一前缀 `/admin`）：
 
@@ -174,8 +195,7 @@ mysql -h 127.0.0.1 -u root -p gfstudy < manifest/sql/upgrade/20261029_goods_revi
 
 - 只开放昵称、邮箱、手机号三项。用户名是登录身份，角色与状态是管理员权限，都不在可改范围内，
   所以即便前端被篡改也越不了权。
-- 用户控制器整体挂在**公开分组**（登录/注册本身不需要登录态），所以这个接口自己从 Session
-  取用户 ID，并在 logic 里回查 `user.status`：管理员禁用账号后，旧 Session 也改不了资料。
+- 个人资料接口校验当前 JWT 和账号状态。资料页的邮箱是联系邮箱，通过注册验证的邮箱用于登录和重置密码。
 - 邮箱/手机号的唯一性校验排除自己（`checkContactUnique(..., id)`），否则原样提交会被判重复。
 
 **用户自助改密码**（`POST /user/password`）：
@@ -184,8 +204,7 @@ mysql -h 127.0.0.1 -u root -p gfstudy < manifest/sql/upgrade/20261029_goods_revi
 - 校验顺序：账号存在且未禁用 → 原密码 `bcrypt.CompareHashAndPassword` 通过 → 新密码不能与原密码相同。
   原密码错、新旧相同都返回 `code 51` 并给出具体原因，前端直接显示在表单下方。
 - 新密码走与注册同一套规则（6-32 位）并重新 bcrypt 哈希，**绝不落明文**。
-- 改完不动 Session：当前设备继续可用，用户不会改完密码就被踢回登录页；
-  其他设备上已登录的会话也不受影响（本项目 Session 存在 Cookie 里，没有做多端会话表）。
+- 验证原密码并修改成功后，当前浏览器收到新 JWT。其他设备的旧 JWT 随密码更新失效。
 - 与后台「重置密码」的分工：用户自己改要验原密码，管理员重置不需要（客服场景，管理员也不知道原密码）。
 
 ## 商品评价

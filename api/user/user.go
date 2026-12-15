@@ -11,6 +11,8 @@ import (
 )
 
 type IUserV1 interface {
+	EmailCode(context.Context, *v1.EmailCodeReq) (*v1.EmailCodeRes, error)
+	ResetPassword(context.Context, *v1.ResetPasswordReq) (*v1.ResetPasswordRes, error)
 	Register(ctx context.Context, req *v1.RegisterReq) (res *v1.RegisterRes, err error)
 	Login(ctx context.Context, req *v1.LoginReq) (res *v1.LoginRes, err error)
 	Info(ctx context.Context, req *v1.InfoReq) (res *v1.InfoRes, err error)

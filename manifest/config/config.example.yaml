@@ -16,3 +16,16 @@ database:
   default:
     link: "mysql:root:YOUR_PASSWORD@tcp(127.0.0.1:3306)/gfstudy"
     debug: true
+
+auth:
+  # Use a random secret of at least 32 bytes. Empty uses a key generated on startup.
+  jwtSecret: ""
+  # Set true when HTTPS terminates at a reverse proxy.
+  secureCookie: false
+
+mail:
+  # SMTP with implicit TLS (usually port 465).
+  address: ""
+  username: ""
+  password: ""
+  from: ""

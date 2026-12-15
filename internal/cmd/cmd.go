@@ -34,7 +34,7 @@ var (
 					category.NewV1(),
 				)
 			})
-			// 需登录接口：Auth 中间件校验会话并写入用户 ID
+			// 需登录接口：Auth 中间件校验 JWT并写入用户 ID
 			s.Group("/", func(group *ghttp.RouterGroup) {
 				group.Middleware(ghttp.MiddlewareHandlerResponse, middleware.Auth)
 				group.Bind(
@@ -50,6 +50,7 @@ var (
 					admin.NewV1(),
 				)
 			})
+			s.Group("/api", goods.BindREST)
 			s.Run()
 			return nil
 		},
