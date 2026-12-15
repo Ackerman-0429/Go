@@ -7,6 +7,8 @@ import (
 
 // RegisterReq 注册请求
 type RegisterReq struct {
+	Email    string `json:"email" v:"required|email|max-length:100"`
+	Code     string `json:"code" v:"required|regex:^[0-9]{4}$"`
 	g.Meta   `path:"/user/register" method:"post" summary:"用户注册" tags:"用户"`
 	Username string `json:"username" v:"required|length:3,20#请输入用户名|用户名长度需在3-20之间" dc:"用户名"`
 	Password string `json:"password" v:"required|length:6,32#请输入密码|密码长度需在6-32之间" dc:"密码"`
@@ -27,6 +29,7 @@ type LoginReq struct {
 
 // LoginRes 登录响应
 type LoginRes struct {
+	Token    string `json:"token"`
 	ID       uint64 `json:"id"       dc:"用户ID"`
 	Username string `json:"username" dc:"用户名"`
 	Nickname string `json:"nickname" dc:"昵称"`
@@ -67,7 +70,7 @@ type ProfileRes struct {
 	Role     uint   `json:"role"     dc:"角色：0普通用户 1管理员"`
 }
 
-// PasswordReq 修改自己的密码。必须验原密码：只会话还不够，
+// PasswordReq 修改自己的密码。必须校验原密码，
 // 否则别人拿到没锁屏的浏览器就能直接把账号密码换掉。
 type PasswordReq struct {
 	g.Meta      `path:"/user/password" method:"post" summary:"修改密码" tags:"用户"`
@@ -75,8 +78,10 @@ type PasswordReq struct {
 	NewPassword string `json:"newPassword" v:"required|length:6,32#请输入新密码|密码长度需在6-32之间" dc:"新密码"`
 }
 
-// PasswordRes 修改结果。改完不踢当前会话，用户不用重新登录。
-type PasswordRes struct{}
+// PasswordRes 修改成功后返回新 JWT。
+type PasswordRes struct {
+	Token string `json:"token"`
+}
 
 // LogoutReq 退出登录
 type LogoutReq struct {

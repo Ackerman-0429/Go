@@ -2,6 +2,11 @@ package user
 
 import (
 	"context"
+	"github.com/gogf/gf/v2/errors/gcode"
+	"github.com/gogf/gf/v2/errors/gerror"
+	"github.com/gogf/gf/v2/frame/g"
+	"golang.org/x/crypto/bcrypt"
+	"goshop/internal/token"
 
 	v1 "goshop/api/user/v1"
 	"goshop/internal/model"
@@ -22,5 +27,19 @@ func (c *ControllerV1) Password(ctx context.Context, req *v1.PasswordReq) (res *
 	}); err != nil {
 		return nil, err
 	}
-	return &v1.PasswordRes{}, nil
+	updated, err := service.User().GetById(ctx, userId)
+	if err != nil {
+		return nil, err
+	}
+	if bcrypt.CompareHashAndPassword([]byte(updated.Password), []byte(req.NewPassword)) != nil {
+		return nil, gerror.NewCode(gcode.CodeNotAuthorized, "密码已更新，请重新登录")
+	}
+	signed, err := token.Issue(ctx, updated.Id, updated.Password)
+	if err != nil {
+		return nil, err
+	}
+	r := g.RequestFromCtx(ctx)
+	token.SetCookie(r.Response.BufferWriter, r.Request, signed)
+	r.Response.Header().Set("Cache-Control", "no-store")
+	return &v1.PasswordRes{Token: signed}, nil
 }

@@ -65,8 +65,17 @@ func (s *sUser) Register(ctx context.Context, username, password, nickname strin
 // Login 登录校验。用户名不存在和密码错误统一提示，避免暴露账号是否存在。
 func (s *sUser) Login(ctx context.Context, username, password string) (*entity.User, error) {
 	var user *entity.User
-	if err := dao.User.Ctx(ctx).Where(dao.User.Columns().Username, username).Scan(&user); err != nil {
+	query := dao.User.Ctx(ctx).Where(dao.User.Columns().Username, username)
+	if strings.Contains(username, "@") {
+		query = dao.User.Ctx(ctx).Where("verified_email", strings.ToLower(strings.TrimSpace(username)))
+	}
+	if err := query.Scan(&user); err != nil {
 		return nil, err
+	}
+	if user == nil && strings.Contains(username, "@") {
+		if err := dao.User.Ctx(ctx).Where(dao.User.Columns().Username, username).Scan(&user); err != nil {
+			return nil, err
+		}
 	}
 	if user == nil {
 		return nil, gerror.NewCode(gcode.CodeNotAuthorized, "用户名或密码错误")
@@ -210,7 +219,7 @@ func (s *sUser) UpdateProfile(ctx context.Context, in model.UserProfileInput) (*
 		return nil, gerror.NewCode(gcode.CodeNotFound, "用户不存在")
 	}
 	// 这个接口不在 Auth 中间件之后（登录/注册也在同一个控制器上），
-	// 所以禁用状态要在这里自己拦，避免老 Session 还能改资料。
+	// 所以禁用状态要在这里自己拦，避免旧 JWT 还能改资料。
 	if user.Status != consts.UserStatusNormal {
 		return nil, gerror.NewCode(gcode.CodeNotAuthorized, "账号已被禁用")
 	}
@@ -243,7 +252,7 @@ func (s *sUser) UpdateProfile(ctx context.Context, in model.UserProfileInput) (*
 
 // ChangePassword 用户自助改密码。必须验原密码——只有会话还不够，
 // 否则别人碰一下没锁屏的浏览器就能把密码换掉。
-// 改完不动 Session：当前这台设备继续可用，其他设备下次登录才需要新密码。
+// 修改密码后，旧 JWT 会失效。
 func (s *sUser) ChangePassword(ctx context.Context, in model.UserPasswordInput) error {
 	cols := dao.User.Columns()
 

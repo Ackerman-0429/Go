@@ -395,11 +395,17 @@
     <div class="tabs">
       <div id="tabLogin" class="on" onclick="switchAuth('login')">登录</div>
       <div id="tabReg" onclick="switchAuth('register')">注册</div>
+      <div id="tabReset" onclick="switchAuth('reset')">忘记密码</div>
     </div>
     <div class="field"><input id="au" placeholder="用户名" autocomplete="username"></div>
     <div class="field"><input id="ap" type="password" placeholder="密码（6-32 位）" autocomplete="current-password"></div>
     <div class="field" id="nickField" style="display:none">
       <input id="an" placeholder="昵称（可选）">
+    </div>
+    <div id="emailFields" hidden>
+      <div class="field"><input id="authEmail" type="email" placeholder="邮箱" autocomplete="email"></div>
+      <div class="field"><input id="authCode" inputmode="numeric" maxlength="4" placeholder="4 位验证码" autocomplete="one-time-code"></div>
+      <button class="btn" id="emailCodeBtn" type="button" onclick="sendAuthCode()">发送验证码</button>
     </div>
     <div class="tip" id="authTip"></div>
     <button class="btn" id="authBtn" type="submit">登录</button>
@@ -544,6 +550,10 @@ async function api(path, opts) {
   }
   const res = await fetch(API + path, init);
   const json = await res.json();
+  if (path.startsWith('/api/goods')) {
+    if (!res.ok) throw new Error(json.message || '请求失败');
+    return json;
+  }
   if (json.code !== 0) {
     const err = new Error(json.message || '请求失败');
     err.code = json.code;
@@ -593,7 +603,7 @@ async function loadGoods() {
   grid.innerHTML = '';
   meta.textContent = '加载中…';
 
-  let path = '/goods/list?pageSize=50';
+  let path = '/api/goods?pageSize=50';
   if (currentCat) path += '&categoryId=' + currentCat;
   if (keyword) path += '&keyword=' + encodeURIComponent(keyword);
 
@@ -627,7 +637,7 @@ async function loadGoods() {
 
 async function openDetail(id) {
   try {
-    const g = await api('/goods/detail?id=' + id);
+    const g = await api('/api/goods/' + id);
     const thumbs = (g.images || []).map(src =>
       `<img src="${src}" onerror="this.style.display='none'">`).join('');
     const ratingLine = g.reviewCount
@@ -935,7 +945,34 @@ function switchAuth(mode) {
   document.getElementById('tabLogin').classList.toggle('on', mode === 'login');
   document.getElementById('tabReg').classList.toggle('on', mode === 'register');
   document.getElementById('nickField').style.display = mode === 'register' ? 'block' : 'none';
-  document.getElementById('authBtn').textContent = mode === 'register' ? '注册并登录' : '登录';
+  document.getElementById('tabReset').classList.toggle('on', mode === 'reset');
+  document.getElementById('emailFields').hidden = mode === 'login';
+  document.getElementById('authEmail').disabled = mode === 'login';
+  const account = document.getElementById('au');
+  account.parentElement.hidden = mode === 'reset';
+  account.placeholder = mode === 'login' ? '用户名或邮箱' : '用户名（3-20 位）';
+  const password = document.getElementById('ap');
+  password.placeholder = mode === 'reset' ? '新密码（6-32 位）' : '密码（6-32 位）';
+  password.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  document.getElementById('authCode').value = '';
+  document.getElementById('authTip').textContent = '';
+  document.getElementById('authBtn').textContent = {login: '登录', register: '注册并登录', reset: '重置密码'}[mode];
+}
+
+async function sendAuthCode() {
+  const email = document.getElementById('authEmail').value.trim();
+  const tip = document.getElementById('authTip');
+  const btn = document.getElementById('emailCodeBtn');
+  if (!email) { tip.textContent = '请输入邮箱'; return; }
+  btn.disabled = true;
+  try {
+    await api('/user/email-code', { method: 'POST', body: { email, purpose: authMode } });
+    tip.textContent = '如果该邮箱符合条件，请查收验证码邮件';
+    setTimeout(() => { btn.disabled = false; }, 60000);
+  } catch (err) {
+    tip.textContent = err.message;
+    btn.disabled = false;
+  }
 }
 
 async function submitAuth(e) {
@@ -948,22 +985,37 @@ async function submitAuth(e) {
   const password = document.getElementById('ap').value;
   const nickname = document.getElementById('an').value.trim();
 
-  if (!username || !password) {
+  const email = document.getElementById('authEmail').value.trim();
+  const code = document.getElementById('authCode').value.trim();
+  if (authMode !== 'login' && (!email || !/^\d{4}$/.test(code))) {
+    tip.textContent = '请输入邮箱和 4 位验证码';
+    return false;
+  }
+
+  if ((!username && authMode !== 'reset') || !password) {
     tip.textContent = '请输入用户名和密码';
     return false;
   }
 
   btn.disabled = true;
-  const label = btn.textContent;
+  const mode = authMode;
   btn.textContent = '处理中…';
   try {
-    if (authMode === 'register') {
-      await api('/user/register', { method: 'POST', body: { username, password, nickname } });
+    if (mode === 'reset') {
+      await api('/user/password/reset', { method: 'POST', body: { email, code, password } });
+      document.getElementById('au').value = email;
+      document.getElementById('ap').value = '';
+      switchAuth('login');
+      toast('密码已重置，请用新密码登录');
+      return false;
+    }
+    if (mode === 'register') {
+      await api('/user/register', { method: 'POST', body: { username, password, nickname, email, code } });
     }
     await api('/user/login', { method: 'POST', body: { username, password } });
     closeLogin();
     await refreshMe();
-    toast(authMode === 'register' ? '注册成功，已自动登录' : '登录成功');
+    toast(mode === 'register' ? '注册成功，已自动登录' : '登录成功');
 
     // 登录前点过「加入购物车」，登录后补执行
     if (pendingAdd) {
@@ -975,7 +1027,7 @@ async function submitAuth(e) {
     tip.textContent = err.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = label;
+    btn.textContent = {login: '登录', register: '注册并登录', reset: '重置密码'}[authMode];
   }
   return false;
 }
