@@ -17,23 +17,23 @@
     position: sticky; top: 0; z-index: 10;
   }
   header h1 { font-size: 17px; font-weight: 600; white-space: nowrap; }
-  header h1 span { color: #e4393c; }
+  header h1 span { color: var(--accent); }
   .tabs { display: flex; gap: 4px; background: #f2f3f5; padding: 4px; border-radius: 10px; }
   .tabs button {
     border: none; background: none; padding: 6px 18px; border-radius: 8px;
     font-size: 13px; cursor: pointer; color: #555; transition: all .15s;
   }
-  .tabs button.on { background: #fff; color: #e4393c; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .tabs button.on { background: #fff; color: var(--accent); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .head-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
   .uname { font-size: 13px; color: #444; white-space: nowrap; }
   .btn {
     border: none; border-radius: 8px; padding: 8px 16px; font-size: 13px;
-    cursor: pointer; background: #e4393c; color: #fff; transition: opacity .15s;
+    cursor: pointer; background: var(--accent); color: #fff; transition: opacity .15s;
   }
   .btn:hover { opacity: .88; }
   .btn:disabled { background: #ccc; cursor: not-allowed; }
   .btn.ghost { background: #fff; border: 1px solid #ddd; color: #333; }
-  .btn.ghost:hover { border-color: #e4393c; color: #e4393c; }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
   .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
   .btn.danger { background: #fff; border: 1px solid #f0c0c0; color: #d33; }
   .btn.danger:hover { background: #fff5f5; border-color: #d33; color: #d33; }
@@ -46,11 +46,11 @@
     border: 1px solid #eee; cursor: default;
   }
   .stat.clickable { cursor: pointer; }
-  .stat.clickable:hover { border-color: #e4393c; }
+  .stat.clickable:hover { border-color: var(--accent); }
   .stat .k { font-size: 12px; color: #888; }
   .stat .v { font-size: 24px; font-weight: 600; margin-top: 2px; }
   .stat .v small { font-size: 13px; font-weight: 400; color: #888; margin-left: 2px; }
-  .stat.warn .v { color: #e4393c; }
+  .stat.warn .v { color: var(--accent); }
 
   .panel { background: #fff; border-radius: 12px; border: 1px solid #eee; overflow: hidden; }
   .panel.hide { display: none; }
@@ -62,7 +62,7 @@
     padding: 8px 12px; border: 1px solid #ddd; border-radius: 8px;
     font-size: 13px; outline: none; background: #fff; color: #333;
   }
-  .toolbar input:focus, .toolbar select:focus { border-color: #e4393c; }
+  .toolbar input:focus, .toolbar select:focus { border-color: var(--accent); }
   .toolbar .grow { flex: 1; }
   .toolbar .spacer { margin-left: auto; }
 
@@ -76,7 +76,7 @@
   .name-cell { display: flex; align-items: center; gap: 10px; }
   .name-cell div { white-space: normal; min-width: 160px; }
   .name-cell small { color: #999; display: block; font-size: 11px; }
-  .price { color: #e4393c; font-weight: 600; }
+  .price { color: var(--accent); font-weight: 600; }
   .tag {
     display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; line-height: 18px;
   }
@@ -125,7 +125,7 @@
     width: 100%; padding: 9px 12px; border: 1px solid #ddd; border-radius: 8px;
     font-size: 13px; font-family: inherit; outline: none;
   }
-  .field input:focus, .field select:focus, .field textarea:focus { border-color: #e4393c; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
   .field textarea { min-height: 70px; resize: vertical; }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .dialog-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
@@ -151,7 +151,7 @@
   }
   .gate-card .icon {
     width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 50%;
-    background: #fff0f0; color: #e4393c; font-size: 26px; line-height: 54px;
+    background: #fff0f0; color: var(--accent); font-size: 26px; line-height: 54px;
   }
   .gate-card h2 { font-size: 16px; margin-bottom: 8px; }
   .gate-card p { font-size: 13px; color: #888; margin-bottom: 20px; }
@@ -164,27 +164,42 @@
   .rvContent.none { color: #bbb; }
   .rvUser small { display: block; color: #999; font-size: 12px; }
 </style>
+<link rel="stylesheet" href="/shop-theme.css">
+<link rel="stylesheet" href="/dashboard.css">
 </head>
 <body>
 
-<header>
-  <h1>GoShop <span>管理后台</span></h1>
-  <nav class="tabs">
+<aside class="admin-sidebar">
+  <a class="brand" href="/admin.html" aria-label="GoShop 管理后台">
+    <span class="brand-mark">G</span>
+    <span class="brand-name">GoShop<span>管理后台</span></span>
+  </a>
+  <div class="nav-label">商城管理</div>
+  <nav class="tabs" aria-label="后台管理模块">
     <button data-tab="goods" class="on">商品管理</button>
     <button data-tab="category">分类管理</button>
     <button data-tab="orders">订单管理</button>
     <button data-tab="users">用户管理</button>
     <button data-tab="reviews">评价管理</button>
   </nav>
-  <div class="head-right">
-    <span class="uname" id="who"></span>
-    <a class="btn ghost" href="/">返回商城</a>
-    <button class="btn ghost" id="logoutBtn">退出</button>
-  </div>
-</header>
+  <a class="sidebar-return" href="/">← 返回商城</a>
+</aside>
 
-<main>
-  <section class="stats" id="stats"></section>
+<div class="admin-workspace">
+  <header>
+    <div class="workspace-title">
+      <p>GoShop / 商城管理</p>
+      <h1 id="pageTitle">商品管理</h1>
+    </div>
+    <div class="head-right">
+      <span class="uname" id="who"></span>
+      <button class="btn ghost" id="logoutBtn">退出登录</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="overview-title"><h2>经营概览</h2></div>
+    <section class="stats" id="stats" aria-label="经营数据"></section>
 
   <!-- 商品管理 -->
   <section class="panel" id="panel-goods">
@@ -356,6 +371,7 @@
     <div class="pager" id="reviewPager"></div>
   </section>
 </main>
+</div>
 
 <!-- 商品编辑弹窗 -->
 <div class="modal" id="goodsModal">
@@ -577,6 +593,7 @@
   </div>
 </div>
 
+<script src="/shop-images.js"></script>
 <script>
 // ---------------------------------------------------------------------------
 // 状态
@@ -871,7 +888,7 @@ function renderGoods(list) {
       <td class="muted">${g.id}</td>
       <td>
         <div class="name-cell">
-          <img class="thumb" src="${esc(g.cover)}" alt="" onerror="this.style.visibility='hidden'">
+          <img class="thumb" src="${esc(productImage(g.cover))}" alt="" onerror="this.style.visibility='hidden'">
           <div>${esc(g.name)}<small>${esc(g.subtitle || '—')} · ${esc(categoryName(g.categoryId))}</small></div>
         </div>
       </td>
@@ -1392,12 +1409,12 @@ async function viewOrderDetail(id) {
       <div style="margin-top:10px;border-top:1px dashed #eee">
         ${d.items.map((i) => `
           <div class="ditem">
-            <img src="${esc(i.cover)}" alt="" onerror="this.style.visibility='hidden'">
+            <img src="${esc(productImage(i.cover))}" alt="" onerror="this.style.visibility='hidden'">
             <div style="flex:1;font-size:13px">
               ${esc(i.goodsName)}
               <div style="color:#999;font-size:12px">${money(i.price)} × ${i.quantity}</div>
             </div>
-            <div style="color:#e4393c;font-size:13px">${money(i.subtotal)}</div>
+            <div style="color:var(--accent);font-size:13px">${money(i.subtotal)}</div>
           </div>`).join('')}
       </div>
       <div class="dline" style="border-top:1px solid #eee;margin-top:8px;padding-top:10px">
@@ -1437,6 +1454,8 @@ function renderPager(id, page, pageSize, total, onJump) {
 // ---------------------------------------------------------------------------
 function switchTab(tab) {
   state.tab = tab;
+  const activeTab = document.querySelector('.tabs button[data-tab="' + tab + '"]');
+  if (activeTab) document.getElementById('pageTitle').textContent = activeTab.textContent;
   document.querySelectorAll('.tabs button').forEach((b) => {
     b.classList.toggle('on', b.dataset.tab === tab);
   });
@@ -1460,7 +1479,7 @@ async function boot() {
     gate('请先登录', '后台管理需要登录态，请先到商城用管理员账号登录。');
     return;
   }
-  document.getElementById('who').textContent = `👤 ${state.me.nickname || state.me.username}`;
+  document.getElementById('who').textContent = `${state.me.nickname || state.me.username}`;
 
   // 2) 概览与分类（后台接口，含停用分类）
   await loadStats();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GoFrame 商城</title>
+<title>GoShop 商城</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -24,7 +24,7 @@
     z-index: 10;
   }
   header h1 { font-size: 17px; font-weight: 600; white-space: nowrap; }
-  header h1 span { color: #e4393c; }
+  header h1 span { color: var(--accent); }
   #search {
     flex: 1;
     max-width: 420px;
@@ -35,28 +35,28 @@
     outline: none;
     transition: border-color .15s;
   }
-  #search:focus { border-color: #e4393c; }
+  #search:focus { border-color: var(--accent); }
   .head-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
   .uname { font-size: 13px; color: #444; white-space: nowrap; }
   .btn {
     border: none; border-radius: 8px; padding: 8px 16px;
-    font-size: 13px; cursor: pointer; background: #e4393c; color: #fff;
+    font-size: 13px; cursor: pointer; background: var(--accent); color: #fff;
     transition: opacity .15s;
   }
   .btn:hover { opacity: .88; }
   .btn:disabled { background: #ccc; cursor: not-allowed; }
   .btn.ghost { background: #fff; border: 1px solid #ddd; color: #333; }
-  .btn.ghost:hover { border-color: #e4393c; color: #e4393c; }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent); }
   .link { background: none; border: none; color: #999; font-size: 12px; cursor: pointer; text-decoration: underline; }
   .cart-btn {
     position: relative; display: flex; align-items: center; gap: 6px;
     background: #fff; border: 1px solid #ddd; border-radius: 8px;
     padding: 8px 14px; font-size: 13px; cursor: pointer; color: #333;
   }
-  .cart-btn:hover { border-color: #e4393c; color: #e4393c; }
+  .cart-btn:hover { border-color: var(--accent); color: var(--accent); }
   .badge {
     position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px;
-    border-radius: 9px; background: #e4393c; color: #fff; font-size: 11px;
+    border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px;
     font-style: normal; line-height: 18px; text-align: center; padding: 0 4px;
   }
   .badge.hide { display: none; }
@@ -76,8 +76,8 @@
     cursor: pointer;
     transition: all .15s;
   }
-  .cat:hover { border-color: #e4393c; color: #e4393c; }
-  .cat.active { background: #e4393c; border-color: #e4393c; color: #fff; }
+  .cat:hover { border-color: var(--accent); color: var(--accent); }
+  .cat.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .cat.sub { margin-left: 16px; }
   main { padding: 24px; max-width: 1320px; margin: 0 auto; }
   .meta { font-size: 13px; color: #888; margin-bottom: 16px; }
@@ -128,7 +128,7 @@
     align-items: baseline;
     justify-content: space-between;
   }
-  .price { color: #e4393c; font-size: 18px; font-weight: 600; }
+  .price { color: var(--accent); font-size: 18px; font-weight: 600; }
   .price small { font-size: 12px; font-weight: 400; }
   .sales { font-size: 12px; color: #aaa; }
   .empty { text-align: center; padding: 60px 0; color: #999; font-size: 14px; }
@@ -158,7 +158,7 @@
   .modal .detail { padding: 28px; }
   .modal h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
   .modal .dsub { color: #888; font-size: 13px; margin-bottom: 18px; }
-  .modal .dprice { color: #e4393c; font-size: 30px; font-weight: 600; margin-bottom: 6px; }
+  .modal .dprice { color: var(--accent); font-size: 30px; font-weight: 600; margin-bottom: 6px; }
   .modal .dstock { font-size: 13px; color: #666; margin-bottom: 20px; }
   .modal .dtext {
     font-size: 14px;
@@ -177,7 +177,7 @@
     width: 78px; padding: 9px 10px; border: 1px solid #ddd;
     border-radius: 8px; font-size: 14px; outline: none; text-align: center;
   }
-  .buy input:focus { border-color: #e4393c; }
+  .buy input:focus { border-color: var(--accent); }
   .close {
     position: absolute; top: 20px; right: 24px;
     width: 34px; height: 34px; border-radius: 50%;
@@ -210,10 +210,10 @@
   }
   .ci img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; background: #f2f2f2; }
   .ci .t { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
-  .ci .p { color: #e4393c; font-size: 14px; font-weight: 600; }
+  .ci .p { color: var(--accent); font-size: 14px; font-weight: 600; }
   .ci .ops { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
   .ci.invalid { opacity: .55; }
-  .ci .warn { font-size: 11px; color: #e4393c; margin-top: 4px; }
+  .ci .warn { font-size: 11px; color: var(--accent); margin-top: 4px; }
   .stepper { display: flex; align-items: center; border: 1px solid #ddd; border-radius: 6px; overflow: hidden; }
   .stepper button {
     width: 26px; height: 26px; border: none; background: #fafafa;
@@ -222,13 +222,13 @@
   .stepper button:hover { background: #f0f0f0; }
   .stepper span { min-width: 34px; text-align: center; font-size: 13px; }
   .ci .del { font-size: 12px; color: #999; cursor: pointer; margin-left: auto; background: none; border: none; }
-  .ci .del:hover { color: #e4393c; }
+  .ci .del:hover { color: var(--accent); }
   .drawer .foot { padding: 16px 20px; border-top: 1px solid #eee; }
   .drawer .sum {
     display: flex; justify-content: space-between; align-items: baseline;
     margin-bottom: 12px; font-size: 13px; color: #666;
   }
-  .drawer .sum b { color: #e4393c; font-size: 22px; }
+  .drawer .sum b { color: var(--accent); font-size: 22px; }
   .drawer .sum b small { font-size: 13px; }
   .drawer .foot .btn { width: 100%; padding: 12px; font-size: 15px; }
 
@@ -246,14 +246,14 @@
     padding-bottom: 8px; font-size: 14px; color: #888;
     cursor: pointer; border-bottom: 2px solid transparent;
   }
-  .tabs div.on { color: #e4393c; border-color: #e4393c; font-weight: 600; }
+  .tabs div.on { color: var(--accent); border-color: var(--accent); font-weight: 600; }
   .field { margin-bottom: 12px; }
   .field input {
     width: 100%; padding: 10px 12px; border: 1px solid #ddd;
     border-radius: 8px; font-size: 14px; outline: none;
   }
-  .field input:focus { border-color: #e4393c; }
-  .tip { font-size: 12px; color: #e4393c; min-height: 18px; margin-bottom: 6px; }
+  .field input:focus { border-color: var(--accent); }
+  .tip { font-size: 12px; color: var(--accent); min-height: 18px; margin-bottom: 6px; }
   .login-box .btn { width: 100%; padding: 11px; }
 
   .toast {
@@ -293,7 +293,7 @@
   .orow .ob { display: flex; gap: 12px; align-items: center; }
   .orow .ob img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #f2f2f2; }
   .orow .on { flex: 1; font-size: 13px; }
-  .orow .os { color: #e4393c; font-weight: 600; font-size: 15px; }
+  .orow .os { color: var(--accent); font-weight: 600; font-size: 15px; }
   .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
   .btn.sm { padding: 5px 12px; font-size: 12px; }
   .st-tag { display: inline-block; font-size: 11px; padding: 1px 9px; border-radius: 10px; background: #f5f5f5; color: #666; }
@@ -312,14 +312,14 @@
   .stars i { font-style: normal; }
   .stars i.off { color: #ddd; }
   .rsum { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
-  .rsum .big { font-size: 28px; font-weight: 600; color: #e4393c; line-height: 1; }
+  .rsum .big { font-size: 28px; font-weight: 600; color: var(--accent); line-height: 1; }
   .rsum .cnt { font-size: 12px; color: #999; margin-top: 2px; }
   .rtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
   .rtab {
     font-size: 12px; padding: 4px 10px; border: 1px solid #e6e6e6;
     border-radius: 14px; background: #fff; color: #666; cursor: pointer;
   }
-  .rtab.on { border-color: #e4393c; color: #e4393c; background: #fff5f5; }
+  .rtab.on { border-color: var(--accent); color: var(--accent); background: #fff5f5; }
   .rtab:disabled { color: #ccc; border-color: #f0f0f0; cursor: default; }
   .rlist { border-top: 1px solid #f2f2f2; }
   .ritem { padding: 12px 0; border-bottom: 1px solid #f5f5f5; }
@@ -343,27 +343,55 @@
     header h1 { display: none; }
   }
 </style>
+<link rel="stylesheet" href="/shop-theme.css">
+<link rel="stylesheet" href="/storefront.css">
 </head>
 <body>
 
-<header>
-  <h1>GoFrame <span>商城</span></h1>
-  <input id="search" type="search" placeholder="搜索商品名称…">
+<header class="store-header">
+  <a class="brand" href="/" aria-label="GoShop 商城首页">
+    <span class="brand-mark">G</span>
+    <span class="brand-name">GoShop<span>商城</span></span>
+  </a>
+  <div class="search-wrap">
+    <span class="search-icon" aria-hidden="true"></span>
+    <input id="search" type="search" placeholder="搜索你喜欢的商品" aria-label="搜索商品">
+  </div>
   <div class="head-right">
     <div id="userArea"></div>
-    <button class="cart-btn" onclick="openOrders()">📦 我的订单</button>
-    <button class="cart-btn" onclick="openCart()">
-      🛒 购物车<em id="cartBadge" class="badge hide">0</em>
+    <button class="cart-btn order-btn" onclick="openOrders()">我的订单</button>
+    <button class="cart-btn cart-primary" onclick="openCart()">
+      购物车<em id="cartBadge" class="badge hide">0</em>
     </button>
   </div>
 </header>
 
-<nav id="cats"></nav>
-
 <main>
-  <div class="meta" id="meta">加载中…</div>
-  <div class="grid" id="goods"></div>
+  <section class="hero" aria-label="商城精选商品">
+    <div class="hero-copy">
+      <h1>好物选得对，<br>日常更有质感。</h1>
+      <p class="hero-description">从数码科技到日常穿搭，发现适合自己的生活好物。</p>
+      <a class="hero-action" href="#catalog">探索商品 <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="hero-visual" role="img" aria-label="手机、电脑与日常生活好物的陈列场景"></div>
+  </section>
+
+  <section class="catalog" id="catalog" aria-label="商品目录">
+    <div class="catalog-heading">
+      <div>
+        <h2>探索商品</h2>
+        <div class="meta" id="meta" aria-live="polite">加载中…</div>
+      </div>
+    </div>
+    <nav id="cats" aria-label="商品分类"></nav>
+    <div class="grid" id="goods"></div>
+  </section>
 </main>
+
+<footer class="store-footer">
+  <a class="brand small-brand" href="/"><span class="brand-mark">G</span><span>GoShop 商城</span></a>
+  <span>数码 · 办公 · 生活</span>
+</footer>
 
 <div class="modal" id="modal">
   <button class="close" onclick="closeModal()">×</button>
@@ -391,7 +419,9 @@
 
 <div class="login-modal" id="loginModal">
   <form class="login-box" onsubmit="return submitAuth(event)">
-    <h3>欢迎来到 GoFrame 商城</h3>
+    <div class="auth-brand"><span class="brand-mark">G</span><span>GoShop 商城</span></div>
+    <h3 id="authTitle">欢迎回来</h3>
+    <button type="button" class="auth-close" onclick="closeLogin()" aria-label="关闭登录窗口">×</button>
     <div class="tabs">
       <div id="tabLogin" class="on" onclick="switchAuth('login')">登录</div>
       <div id="tabReg" onclick="switchAuth('register')">注册</div>
@@ -427,7 +457,7 @@
     </div>
     <div class="pf">
       <span style="font-size:13px;color:#666;margin-right:auto">
-        应付 <b style="color:#e4393c;font-size:18px" id="ckAmount">¥0.00</b>
+        应付 <b style="color:var(--accent);font-size:18px" id="ckAmount">¥0.00</b>
       </span>
       <button class="btn" id="orderBtn" type="submit">提交订单</button>
     </div>
@@ -531,6 +561,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="/shop-images.js"></script>
 <script>
 const API = '';
 let currentCat = 0;
@@ -581,10 +612,10 @@ async function loadCats() {
   // 接口返回的是 { list: [...] }，不能直接当数组遍历
   catList = (await api('/category/list')).list || [];
   const nav = document.getElementById('cats');
-  let html = '<div class="cat active" data-id="0">全部</div>';
+  let html = '<button type="button" class="cat active" data-id="0">全部分类</button>';
   for (const c of catList) {
     const cls = c.parentId ? 'cat sub' : 'cat';
-    html += `<div class="${cls}" data-id="${c.id}">${c.name}</div>`;
+    html += `<button type="button" class="${cls}" data-id="${c.id}">${esc(c.name)}</button>`;
   }
   nav.innerHTML = html;
   nav.querySelectorAll('.cat').forEach(el => {
@@ -617,18 +648,18 @@ async function loadGoods() {
     }
 
     grid.innerHTML = data.list.map(g => `
-      <div class="card" onclick="openDetail(${g.id})">
-        <img class="pic" src="${g.cover}" alt="${g.name}" loading="lazy"
-             onerror="this.style.visibility='hidden'">
+      <article class="card" tabindex="0" role="button" aria-label="查看商品详情" onclick="openDetail(${g.id})" onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
+        <div class="card-image"><img class="pic" src="${esc(productImage(g.cover))}" alt="${esc(g.name)}" loading="lazy"
+             onerror="this.style.visibility='hidden'"><span class="image-placeholder" aria-hidden="true">GoShop</span></div>
         <div class="body">
-          <div class="name">${g.name}</div>
-          <div class="sub">${g.subtitle || ''}</div>
+          <div class="name">${esc(g.name)}</div>
+          <div class="sub">${esc(g.subtitle || '')}</div>
           <div class="row">
             <div class="price">${money(g.price)}</div>
             <div class="sales">已售 ${g.sales}</div>
           </div>
         </div>
-      </div>
+      </article>
     `).join('');
   } catch (e) {
     meta.textContent = '加载失败：' + e.message;
@@ -638,14 +669,14 @@ async function loadGoods() {
 async function openDetail(id) {
   try {
     const g = await api('/api/goods/' + id);
-    const thumbs = (g.images || []).map(src =>
-      `<img src="${src}" onerror="this.style.display='none'">`).join('');
+    const thumbs = [...new Set((g.images || []).map(productImage))].map(src =>
+      `<img src="${esc(src)}" onerror="this.style.display='none'">`).join('');
     const ratingLine = g.reviewCount
-      ? `${starsHtml(Math.round(g.rating))} <b style="color:#e4393c">${g.rating.toFixed(1)}</b>
+      ? `${starsHtml(Math.round(g.rating))} <b style="color:var(--accent)">${g.rating.toFixed(1)}</b>
          <span style="color:#999">· ${g.reviewCount} 条评价</span>`
       : '<span style="color:#bbb">暂无评价</span>';
     document.getElementById('modalBox').innerHTML = `
-      <img class="pic" src="${g.cover}" onerror="this.style.visibility='hidden'">
+      <img class="pic" src="${esc(productImage(g.cover))}" onerror="this.style.visibility='hidden'">
       <div class="detail">
         <h2>${g.name}</h2>
         <div class="dsub">${g.subtitle || ''}</div>
@@ -880,7 +911,7 @@ async function refreshMe() {
 function renderUser() {
   const el = document.getElementById('userArea');
   if (me) {
-    el.innerHTML = `<span class="uname">👤 ${me.nickname || me.username}</span>
+    el.innerHTML = `<span class="uname">${esc(me.nickname || me.username)}</span>
       <button class="link" onclick="openProfile()" style="margin-left:10px">资料</button>
       <button class="link" onclick="openPassword()" style="margin-left:8px">改密码</button>
       ${me.role === 1 ? '<a class="link" href="/admin.html" style="margin-left:8px">管理后台</a>' : ''}
@@ -941,6 +972,7 @@ function closeLogin() {
 }
 
 function switchAuth(mode) {
+  document.getElementById('authTitle').textContent = {login: '欢迎回来', register: '创建你的账号', reset: '找回你的密码'}[mode];
   authMode = mode;
   document.getElementById('tabLogin').classList.toggle('on', mode === 'login');
   document.getElementById('tabReg').classList.toggle('on', mode === 'register');
@@ -1065,7 +1097,7 @@ function renderCart() {
   } else {
     box.innerHTML = cart.list.map(i => `
       <div class="ci ${i.available ? '' : 'invalid'}">
-        <img src="${i.cover}" onerror="this.style.visibility='hidden'">
+        <img src="${esc(productImage(i.cover))}" onerror="this.style.visibility='hidden'">
         <div>
           <div class="t">${i.name || '商品已删除'}</div>
           <div class="p">${money(i.price)}</div>
@@ -1279,7 +1311,7 @@ async function renderOrders() {
           ${stTag(o)}
         </div>
         <div class="ob">
-          <img src="${o.firstCover}" onerror="this.style.visibility='hidden'">
+          <img src="${esc(productImage(o.firstCover))}" onerror="this.style.visibility='hidden'">
           <div class="on">
             ${o.firstName}${o.itemCount > 1 ? ` 等 ${o.itemCount} 种` : ''}
             <div style="color:#999;font-size:12px;margin-top:2px">${o.quantity} 件 · ${o.createdAt}</div>
@@ -1316,11 +1348,11 @@ async function viewOrder(id) {
       <div class="ditems">
         ${d.items.map(i => `
           <div class="ditem">
-            <img src="${i.cover}" onerror="this.style.visibility='hidden'">
+            <img src="${esc(productImage(i.cover))}" onerror="this.style.visibility='hidden'">
             <div class="dn">${i.goodsName}
               <div style="color:#999;font-size:12px">${fmt(i.price)} × ${i.quantity}</div>
             </div>
-            <div style="color:#e4393c">${fmt(i.subtotal)}</div>
+            <div style="color:var(--accent)">${fmt(i.subtotal)}</div>
             ${d.status !== 3 ? '' : (i.reviewed
               ? '<span class="st-tag" style="flex:none">已评价</span>'
               : `<button class="btn ghost sm" style="flex:none" onclick="openReview(${d.id}, ${i.orderItemId})">评价</button>`)}
@@ -1328,7 +1360,7 @@ async function viewOrder(id) {
       </div>
       <div class="dline" style="border-top:1px solid #eee;margin-top:8px;padding-top:12px">
         <span>合计</span>
-        <span style="color:#e4393c;font-size:18px;font-weight:600">${fmt(d.totalAmount)}</span>
+        <span style="color:var(--accent);font-size:18px;font-weight:600">${fmt(d.totalAmount)}</span>
       </div>
       ${d.status === 0 ? `<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
         <button class="btn ghost sm" onclick="cancelOrder(${d.id})">取消订单</button>
